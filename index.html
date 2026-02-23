@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro para el Quiz</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        form { display: inline-block; text-align: left; border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        input { display: block; margin-bottom: 15px; width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 15px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+    <h2>¡Bienvenido al Quiz!</h2>
+    <p>Por favor, ingresa tus datos para comenzar.</p>
+
+    <form id="registroForm">
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" required>
+
+        <label for="apellido">Apellido:</label>
+        <input type="text" id="apellido" required>
+
+        <label for="cedula">Cédula de Identidad:</label>
+        <input type="text" id="cedula" required>
+
+        <button type="submit">Registrarse y Continuar</button>
+    </form>
+
+    <script>
+        // 1. Configuramos la conexión a Supabase con tus datos públicos
+        const SUPABASE_URL = 'https://ngucqrldthukqqntzvwh.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8iXgyk_lB0EAPh_EFkKQFA__fkTj80S';
+        
+        // Inicializamos Supabase
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        // 2. Escuchamos cuando el usuario hace clic en enviar el formulario
+        document.getElementById('registroForm').addEventListener('submit', async function(evento) {
+            evento.preventDefault(); // Evitamos que la página se recargue
+
+            // Obtenemos los valores que el usuario escribió
+            const nombre = document.getElementById('nombre').value;
+            const apellido = document.getElementById('apellido').value;
+            const cedula = document.getElementById('cedula').value;
+
+            // 3. Enviamos los datos a la tabla 'participants' en Supabase
+            const { data, error } = await supabase
+                .from('participants')
+                .insert([
+                    { first_name: nombre, last_name: apellido, cedula: cedula }
+                ])
+                .select(); // Pedimos que nos devuelva los datos insertados (para tener el ID del participante)
+
+            // 4. Comprobamos si hubo un error o fue un éxito
+            if (error) {
+                // Si la cédula ya existe, Supabase dará un error gracias a la regla UNIQUE que creamos
+                alert('Hubo un error al registrarte. ¿Quizás esta cédula ya está registrada?');
+                console.error(error);
+            } else {
+                alert('¡Registro exitoso! Prepárate para el quiz.');
+                // Guardamos el ID del participante en la memoria del navegador temporalmente
+                // Esto es útil para saber QUIÉN está haciendo el quiz en la siguiente pantalla
+                sessionStorage.setItem('participanteId', data[0].id);
+                
+                // Aquí en el futuro redigiremos a la pantalla de las preguntas
+                // window.location.href = 'preguntas.html'; 
+            }
+        });
+    </script>
+
+</body>
+</html>
